@@ -18,3 +18,6 @@ Aplicação web mobile-first desenvolvida como Minimum Viable Product (MVP) para
 - **Banco de Dados:** SQLite com Flask-SQLAlchemy
 - **Frontend:** HTML5 semântico, CSS3 responsivo mobile-first e Jinja2
 - **Testes:** Pytest (unitários e de integração)
+
+## Como rodar os testes
+pytest -v
