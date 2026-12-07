@@ -37,3 +37,39 @@ def test_fluxo_registro_e_privacidade_integracao(client):
 def test_validacao_campos_obrigatorios(client):
     resp = client.post("/demandas/nova", data={"categoria": "", "titulo": ""})
     assert resp.status_code == 400
+
+def test_gestao_resposta_oficial_e_chave_invalida(client):
+    client.post(
+        "/demandas/nova",
+        data={
+            "categoria": "Iluminacao e Seguranca",
+            "titulo": "Poste apagado proximo ao comercio",
+            "local_referencia": "Bloco D",
+            "descricao": "Lampada sem acender a noite",
+        },
+    )
+    negado = client.post(
+        "/gestao",
+        data={
+            "senha_gestao": "senha-errada",
+            "acao": "responder_demanda",
+            "demanda_id": 1,
+            "status": "Em analise",
+            "resposta_gestao": "Encaminhado para avaliacao",
+        },
+    )
+    assert negado.status_code == 403
+
+    ok = client.post(
+        "/gestao",
+        data={
+            "senha_gestao": "716norte-gestao",
+            "acao": "responder_demanda",
+            "demanda_id": 1,
+            "status": "Resolvida",
+            "resposta_gestao": "Atendimento concluido pela administracao",
+        },
+        follow_redirects=True,
+    )
+    assert ok.status_code == 200
+    assert "Atendimento concluido pela administracao" in ok.data.decode("utf-8")

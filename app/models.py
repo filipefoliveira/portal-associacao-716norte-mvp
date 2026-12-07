@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+﻿from datetime import datetime, timezone
 from . import db
 
 
@@ -9,7 +9,7 @@ class Comunicado(db.Model):
     conteudo = db.Column(db.Text, nullable=False)
     categoria = db.Column(db.String(40), nullable=False, default="Aviso")
     fixado = db.Column(db.Boolean, default=False)
-    criado_em = db.Column(db.DateTime, default=datetime.utcnow)
+    criado_em = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
 
 class Demanda(db.Model):
@@ -23,4 +23,4 @@ class Demanda(db.Model):
     contato_opcional = db.Column(db.String(60), nullable=True)
     status = db.Column(db.String(30), nullable=False, default="Recebida")
     resposta_gestao = db.Column(db.Text, nullable=True)
-    criada_em = db.Column(db.DateTime, default=datetime.utcnow)
+    criada_em = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
