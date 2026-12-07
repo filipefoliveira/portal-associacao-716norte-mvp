@@ -1,0 +1,65 @@
+﻿{% extends "base.html" %}
+{% block title %}Área da Gestão{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h2>Área Restrita da Gestão (RF04)</h2>
+    <p>Painel operacional da coordenação da Associação SHCGN 716 Norte para publicar avisos e responder demandas.</p>
+    <form method="post" action="{{ url_for('main.gestao') }}">
+      <input type="hidden" name="acao" value="comunicado">
+      <div class="campo">
+        <label for="senha_gestao">Chave de acesso da diretoria *</label>
+        <input id="senha_gestao" name="senha_gestao" type="password" required>
+      </div>
+      <div class="campo">
+        <label for="categoria_com">Categoria do comunicado *</label>
+        <select id="categoria_com" name="categoria_com" required>
+          <option value="Aviso Oficial">Aviso Oficial</option>
+          <option value="Alerta de Zeladoria">Alerta de Zeladoria</option>
+          <option value="Agenda Comunitária">Agenda Comunitária</option>
+        </select>
+      </div>
+      <div class="campo">
+        <label for="titulo_com">Título do comunicado *</label>
+        <input id="titulo_com" name="titulo_com" type="text" maxlength="140" required>
+      </div>
+      <div class="campo">
+        <label for="conteudo_com">Mensagem *</label>
+        <textarea id="conteudo_com" name="conteudo_com" required></textarea>
+      </div>
+      <button class="btn" type="submit">Publicar no Mural Oficial</button>
+    </form>
+  </section>
+
+  {% for d in demandas %}
+    <article class="card">
+      <p class="ajuda"><strong>Protocolo:</strong> {{ d.protocolo }} • <strong>Status atual:</strong> {{ d.status }}</p>
+      <h3>{{ d.titulo }} ({{ d.local_referencia }})</h3>
+      <p>{{ d.descricao }}</p>
+      {% if d.contato_opcional %}
+        <p class="ajuda"><strong>Contato restrito à gestão:</strong> {{ d.contato_opcional }}</p>
+      {% endif %}
+      <form method="post" action="{{ url_for('main.gestao') }}">
+        <input type="hidden" name="acao" value="responder_demanda">
+        <input type="hidden" name="demanda_id" value="{{ d.id }}">
+        <div class="campo">
+          <label for="senha_{{ d.id }}">Chave da diretoria *</label>
+          <input id="senha_{{ d.id }}" name="senha_gestao" type="password" required>
+        </div>
+        <div class="campo">
+          <label for="status_{{ d.id }}">Atualizar status *</label>
+          <select id="status_{{ d.id }}" name="status">
+            <option value="Recebida" {% if d.status == 'Recebida' %}selected{% endif %}>Recebida</option>
+            <option value="Em análise" {% if d.status == 'Em análise' %}selected{% endif %}>Em análise</option>
+            <option value="Resolvida" {% if d.status == 'Resolvida' %}selected{% endif %}>Resolvida</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="resposta_{{ d.id }}">Resposta oficial da associação</label>
+          <textarea id="resposta_{{ d.id }}" name="resposta_gestao">{{ d.resposta_gestao or '' }}</textarea>
+        </div>
+        <button class="btn" type="submit">Salvar retorno oficial</button>
+      </form>
+    </article>
+  {% endfor %}
+{% endblock %}

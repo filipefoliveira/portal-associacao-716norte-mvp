@@ -1,8 +1,10 @@
-﻿from flask import Blueprint, render_template, request, redirect, url_for, flash
+﻿import os
+from flask import Blueprint, render_template, request, redirect, url_for, flash
 from . import db
 from .models import Comunicado, Demanda
 
 main_bp = Blueprint("main", __name__)
+CHAVE_GESTAO = os.environ.get("PORTAL_GESTAO_KEY", "716norte-gestao")
 
 
 def gerar_protocolo(proximo_id: int) -> str:
@@ -70,3 +72,35 @@ def listar_demandas():
         categoria_selecionada=categoria,
         status_selecionado=status,
     )
+
+
+@main_bp.route("/gestao", methods=["GET", "POST"])
+def gestao():
+    if request.method == "POST":
+        senha = request.form.get("senha_gestao", "").strip()
+        if senha != CHAVE_GESTAO:
+            flash("Chave de acesso da diretoria inválida.", "erro")
+            return redirect(url_for("main.gestao")), 403
+
+        acao = request.form.get("acao", "")
+        if acao == "comunicado":
+            titulo = request.form.get("titulo_com", "").strip()
+            conteudo = request.form.get("conteudo_com", "").strip()
+            categoria = request.form.get("categoria_com", "Aviso Oficial").strip()
+            if titulo and conteudo:
+                db.session.add(Comunicado(titulo=titulo, conteudo=conteudo, categoria=categoria, fixado=True))
+                db.session.commit()
+                flash("Comunicado publicado no Mural Oficial.", "sucesso")
+        elif acao == "responder_demanda":
+            demanda_id = request.form.get("demanda_id", type=int)
+            demanda = db.session.get(Demanda, demanda_id)
+            if demanda:
+                demanda.status = request.form.get("status", demanda.status).strip()
+                demanda.resposta_gestao = request.form.get("resposta_gestao", "").strip() or None
+                db.session.commit()
+                flash(f"Retorno oficial salvo para o protocolo {demanda.protocolo}.", "sucesso")
+
+        return redirect(url_for("main.gestao"))
+
+    demandas = Demanda.query.order_by(Demanda.criada_em.desc()).all()
+    return render_template("gestao.html", demandas=demandas)
