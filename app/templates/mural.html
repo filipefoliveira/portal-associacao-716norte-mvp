@@ -1,0 +1,28 @@
+﻿{% extends "base.html" %}
+{% block title %}Mural Oficial{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h2>Mural Comunitário Oficial</h2>
+    <p>Avisos da diretoria, pautas da quadra e canais de utilidade pública sem necessidade de login.</p>
+    <a class="btn" href="{{ url_for('main.nova_demanda') }}">Registrar nova demanda sem login</a>
+  </section>
+
+  {% if comunicados %}
+    {% for item in comunicados %}
+      <article class="card">
+        <p class="ajuda">
+          <strong>{{ item.categoria }}</strong>
+          {% if item.fixado %} • <span>Fixado</span>{% endif %}
+        </p>
+        <h3>{{ item.titulo }}</h3>
+        <p>{{ item.conteudo }}</p>
+      </article>
+    {% endfor %}
+  {% else %}
+    <article class="card">
+      <h3>Aviso inicial da Quadra 716 Norte</h3>
+      <p>Utilize o menu ou o botão acima para registrar solicitações de zeladoria, iluminação, poda, segurança ou convivência e acompanhar o protocolo no Painel Público.</p>
+    </article>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+﻿{% extends "base.html" %}
+{% block title %}Painel Público de Demandas{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h2>Painel Público de Demandas</h2>
+    <p>Acompanhe as solicitações registradas pela comunidade e os retornos da gestão.</p>
+
+    <form method="get" action="{{ url_for('main.listar_demandas') }}" class="filtros">
+      <div class="campo">
+        <label for="categoria">Filtrar por categoria</label>
+        <select id="categoria" name="categoria">
+          <option value="">Todas as categorias</option>
+          <option value="Zeladoria e Limpeza" {% if categoria_selecionada == 'Zeladoria e Limpeza' %}selected{% endif %}>Zeladoria e Limpeza</option>
+          <option value="Iluminação e Segurança" {% if categoria_selecionada == 'Iluminação e Segurança' %}selected{% endif %}>Iluminação e Segurança</option>
+          <option value="Áreas Verdes e Calçadas" {% if categoria_selecionada == 'Áreas Verdes e Calçadas' %}selected{% endif %}>Áreas Verdes e Calçadas</option>
+          <option value="Convivência e Comércio" {% if categoria_selecionada == 'Convivência e Comércio' %}selected{% endif %}>Convivência e Comércio</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="status">Filtrar por status</label>
+        <select id="status" name="status">
+          <option value="">Todos os status</option>
+          <option value="Recebida" {% if status_selecionado == 'Recebida' %}selected{% endif %}>Recebida</option>
+          <option value="Em análise" {% if status_selecionado == 'Em análise' %}selected{% endif %}>Em análise</option>
+          <option value="Resolvida" {% if status_selecionado == 'Resolvida' %}selected{% endif %}>Resolvida</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <button class="btn" type="submit">Aplicar filtro</button>
+      </div>
+    </form>
+  </section>
+
+  {% if demandas %}
+    {% for d in demandas %}
+      <article class="card {% if d.protocolo == protocolo_destaque %}destaque{% endif %}">
+        <p class="ajuda"><strong>Protocolo:</strong> {{ d.protocolo }} • <strong>Categoria:</strong> {{ d.categoria }}</p>
+        <h3>{{ d.titulo }}</h3>
+        <p><strong>Local:</strong> {{ d.local_referencia }}</p>
+        <p>{{ d.descricao }}</p>
+
+        {% if d.status == 'Resolvida' %}
+          <span class="selo selo-resolvida"><span aria-hidden="true">✔</span> Status: Resolvida</span>
+        {% else %}
+          <span class="selo selo-recebida"><span aria-hidden="true">⏳</span> Status: {{ d.status }}</span>
+        {% endif %}
+
+        {% if d.resposta_gestao %}
+          <p class="ajuda"><strong>Resposta da gestão:</strong> {{ d.resposta_gestao }}</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  {% else %}
+    <article class="card">
+      <p>Nenhuma demanda encontrada para os filtros selecionados.</p>
+    </article>
+  {% endif %}
+{% endblock %}

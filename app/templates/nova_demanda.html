@@ -1,0 +1,45 @@
+﻿{% extends "base.html" %}
+{% block title %}Registrar Demanda{% endblock %}
+
+{% block content %}
+  <section class="card">
+    <h2>Registrar Demanda Comunitária</h2>
+    <p>Envio aberto sem cadastro prévio. Ao concluir, você receberá um número de protocolo para acompanhar o andamento.</p>
+
+    <form method="post" action="{{ url_for('main.nova_demanda') }}">
+      <div class="campo">
+        <label for="categoria">Categoria *</label>
+        <select id="categoria" name="categoria" required>
+          <option value="">Selecione uma categoria</option>
+          <option value="Zeladoria e Limpeza">Zeladoria e Limpeza</option>
+          <option value="Iluminação e Segurança">Iluminação e Segurança</option>
+          <option value="Áreas Verdes e Calçadas">Áreas Verdes e Calçadas</option>
+          <option value="Convivência e Comércio">Convivência e Comércio</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="titulo">Título resumido *</label>
+        <input id="titulo" name="titulo" type="text" maxlength="140" required placeholder="Ex.: Galho baixo na calçada comercial">
+      </div>
+
+      <div class="campo">
+        <label for="local_referencia">Local ou ponto de referência na 716 Norte *</label>
+        <input id="local_referencia" name="local_referencia" type="text" maxlength="160" required placeholder="Ex.: Bloco C / Comércio lateral">
+      </div>
+
+      <div class="campo">
+        <label for="descricao">Descrição da situação *</label>
+        <textarea id="descricao" name="descricao" required placeholder="Descreva o que foi observado de forma objetiva."></textarea>
+      </div>
+
+      <div class="campo">
+        <label for="contato_opcional">Contato opcional (não exibido publicamente)</label>
+        <input id="contato_opcional" name="contato_opcional" type="text" maxlength="60" placeholder="Opcional — uso restrito da gestão">
+        <p class="ajuda">Apenas a coordenação da associação vê este campo quando preenchido; ele nunca aparece no painel público.</p>
+      </div>
+
+      <button class="btn" type="submit">Enviar demanda e gerar protocolo</button>
+    </form>
+  </section>
+{% endblock %}

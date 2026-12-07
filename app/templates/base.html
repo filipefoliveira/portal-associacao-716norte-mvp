@@ -1,0 +1,44 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Portal 716 Norte{% endblock %} — Associação SHCGN 716 Norte</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-inner">
+      <span class="badge-ods">ODS 11 • SHCGN 716 Norte (Brasília-DF)</span>
+      <h1>Associação dos Moradores e Comerciantes da Quadra 716 Norte</h1>
+      <p class="subtitulo">Comunicação oficial e registro aberto de demandas comunitárias</p>
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="Navegação principal">
+    <div class="nav-inner">
+      <a href="{{ url_for('main.mural') }}">Mural Oficial</a>
+      <a href="{{ url_for('main.nova_demanda') }}">Registrar Demanda</a>
+      <a href="{{ url_for('main.listar_demandas') }}">Painel Público</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for categoria, msg in messages %}
+          <div class="alerta alerta-{{ 'sucesso' if categoria == 'sucesso' else 'erro' }}" role="status">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="rodape">
+    Portal Comunitário SHCGN 716 Norte — MVP em conformidade com diretrizes de acessibilidade WCAG 2.1 AA.
+  </footer>
+</body>
+</html>
